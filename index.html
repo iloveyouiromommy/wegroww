@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 마음의 보석상자 - 초등 2학년 독서 서재</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 구글 폰트: Jua (제목/카드용) & Gaegu (손글씨용) & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fffdf5;
+            color: #4a3e3d;
+            background-image: radial-gradient(#f7e8cb 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .font-gaegu {
+            font-family: 'Gaegu', cursive;
+        }
+        /* Bouncy Animation for Buttons */
+        .btn-bounce {
+            transition: transform 0.15s ease-in-out;
+        }
+        .btn-bounce:hover {
+            transform: scale(1.05) rotate(-1deg);
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff3db;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffc875;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-pink-200">
+
+    <!-- Top Floating Header Navigation -->
+    <header class="sticky top-0 z-30 bg-[#fffdf5]/95 backdrop-blur-md border-b-4 border-[#ffd880]">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo Area -->
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#ff6b8b] to-[#ffb3c1] flex items-center justify-center text-white shadow-md transform -rotate-3 border-2 border-white">
+                    <span class="text-2xl">💎</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-jua text-[#ff5a79] tracking-wide flex items-center gap-1.5">
+                        내 마음의 보석상자 
+                        <span class="text-sm bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-gaegu">✨ 2학년 꿈나무</span>
+                    </h1>
+                    <p class="text-xs text-[#a37c6d] font-bold">오늘 읽은 책에서 찾은 빛나는 한 줄 보석!</p>
+                </div>
+            </div>
+
+            <!-- Write Button -->
+            <button id="openModalBtn" class="btn-bounce bg-[#ff6b8b] hover:bg-[#f05373] text-white px-5 py-2.5 rounded-2xl text-base font-jua shadow-md border-2 border-white flex items-center space-x-2">
+                <span class="text-yellow-200">✨</span>
+                <span>보석 문장 담기</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 py-6 flex-1 w-full">
+
+        <!-- Cute Welcome Banner -->
+        <div class="bg-gradient-to-r from-[#ffe8ee] via-[#fff3d6] to-[#e8f7f0] rounded-3xl p-5 mb-6 border-4 border-white shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-4">
+                <div class="text-4xl bg-white p-3 rounded-2xl shadow-inner border border-pink-100">
+                    🎁💎
+                </div>
+                <div>
+                    <h2 class="font-jua text-xl text-[#6b4c3e]">책 속에서 발견한 보석 문장 모음</h2>
+                    <p class="text-xs text-[#8c6958] font-bold">마음에 꼭 든 문장에 <span class="text-pink-500">칭찬 하트❤️</span>를 꾹 눌러보세요!</p>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4 text-center">
+                <div class="bg-white/80 px-4 py-2 rounded-2xl border-2 border-[#ffd8aa]">
+                    <span class="block text-xs font-bold text-[#b88562]">모인 문장 보석</span>
+                    <span id="totalQuotesCount" class="font-jua text-2xl text-[#ff5a79]">0</span>
+                </div>
+                <div class="bg-white/80 px-4 py-2 rounded-2xl border-2 border-[#ffd8aa]">
+                    <span class="block text-xs font-bold text-[#b88562]">오늘 찾은 보석</span>
+                    <span id="todayQuotesCount" class="font-jua text-2xl text-[#28a745]">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kids Intuitive Book Category Filter Tabs -->
+        <div class="flex items-center space-x-2 overflow-x-auto pb-3 mb-6 scrollbar-none" id="categoryFilter">
+            <button data-category="all" class="filter-btn active bg-[#ff7b96] text-white px-4 py-2 rounded-2xl text-xs md:text-sm font-jua shadow-sm transition whitespace-nowrap">🌈 모두 보기</button>
+            <button data-category="전래동화" class="filter-btn bg-white text-[#735848] border-2 border-[#ffe0b2] hover:bg-[#fff5e6] px-4 py-2 rounded-2xl text-xs md:text-sm font-jua transition whitespace-nowrap">📜 전래동화</button>
+            <button data-category="그림책" class="filter-btn bg-white text-[#735848] border-2 border-[#ffe0b2] hover:bg-[#fff5e6] px-4 py-2 rounded-2xl text-xs md:text-sm font-jua transition whitespace-nowrap">🎨 그림책</button>
+            <button data-category="지식책" class="filter-btn bg-white text-[#735848] border-2 border-[#ffe0b2] hover:bg-[#fff5e6] px-4 py-2 rounded-2xl text-xs md:text-sm font-jua transition whitespace-nowrap">🔍 지식책</button>
+            <button data-category="동시만화" class="filter-btn bg-white text-[#735848] border-2 border-[#ffe0b2] hover:bg-[#fff5e6] px-4 py-2 rounded-2xl text-xs md:text-sm font-jua transition whitespace-nowrap">🎈 동시·만화</button>
+            <button data-category="인물책" class="filter-btn bg-white text-[#735848] border-2 border-[#ffe0b2] hover:bg-[#fff5e6] px-4 py-2 rounded-2xl text-xs md:text-sm font-jua transition whitespace-nowrap">🌟 인물책</button>
+            <button data-category="my" class="filter-btn bg-white text-[#ff5a79] border-2 border-[#ffb3c1] hover:bg-[#ffeef2] px-4 py-2 rounded-2xl text-xs md:text-sm font-jua transition whitespace-nowrap">🔖 내 보석함</button>
+        </div>
+
+        <!-- Quotes Cards Grid -->
+        <div id="quotesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Dynamic Cards Loaded Here -->
+        </div>
+
+        <!-- Empty State Message -->
+        <div id="emptyState" class="hidden text-center py-12 bg-white/70 rounded-3xl border-4 border-dashed border-[#ffe0b2] mt-4">
+            <div class="text-5xl mb-2">💎</div>
+            <h3 class="text-xl font-jua text-[#825e4c] mb-1">아직 모인 보석 문장이 없어요!</h3>
+            <p class="text-xs text-[#a18170] font-bold mb-4">책 속에서 찾은 예쁜 문장 보석을 첫 번째로 넣어볼까요?</p>
+            <button id="emptyStateAddBtn" class="bg-[#ff6b8b] text-white px-5 py-2 rounded-2xl text-sm font-jua shadow-md">보석 문장 넣기 ✏️</button>
+        </div>
+
+    </main>
+
+    <!-- Modal: Write Quote -->
+    <div id="quoteModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs transition-opacity">
+        <div class="bg-[#fffdf5] rounded-3xl max-w-lg w-full p-6 shadow-2xl border-4 border-[#ffb3c1] transform transition-all relative">
+            
+            <div class="flex justify-between items-center mb-4 pb-2 border-b-2 border-[#ffe0b2]">
+                <h2 class="text-2xl font-jua text-[#ff5a79] flex items-center gap-2">
+                    <span>💎</span> 보석 상자에 문장 담기
+                </h2>
+                <button id="closeModalBtn" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <form id="quoteForm" class="space-y-4">
+                <!-- Book Title -->
+                <div>
+                    <label class="block text-xs font-jua text-[#785942] mb-1">책 제목 <span class="text-red-400">*</span></label>
+                    <input type="text" id="inputBook" required placeholder="예: 흥부와 놀부" class="w-full bg-white border-2 border-[#ffe0b2] rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-[#ff6b8b]">
+                </div>
+
+                <!-- Favorite Sentence Only -->
+                <div>
+                    <label class="block text-xs font-jua text-[#785942] mb-1">빛나는 한 줄 보석 문장 <span class="text-red-400">*</span></label>
+                    <textarea id="inputQuote" required rows="3" placeholder="책에서 읽은 제일 멋지거나 마음에 드는 한 줄을 적어주세요!" class="w-full bg-white border-2 border-[#ffe0b2] rounded-xl p-3 text-sm font-jua text-[#523d2f] focus:outline-none focus:border-[#ff6b8b]"></textarea>
+                </div>
+
+                <!-- Category & Gem Selection -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-jua text-[#785942] mb-1">어떤 책인가요? (카드 색 결정)</label>
+                        <select id="inputCategory" class="w-full bg-white border-2 border-[#ffe0b2] rounded-xl px-2 py-2 text-xs font-bold focus:outline-none focus:border-[#ff6b8b]">
+                            <option value="전래동화">📜 전래동화 (노랑)</option>
+                            <option value="그림책">🎨 그림책 (분홍)</option>
+                            <option value="지식책">🔍 지식책 (민트)</option>
+                            <option value="동시만화">🎈 동시·만화책 (파랑)</option>
+                            <option value="인물책">🌟 인물책 (보라)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-jua text-[#785942] mb-1">내가 고른 보석 💎</label>
+                        <select id="inputGem" class="w-full bg-white border-2 border-[#ffe0b2] rounded-xl px-2 py-2 text-xs font-bold focus:outline-none focus:border-[#ff6b8b]">
+                            <option value="ruby">🔴 핑크 루비 (팔각 보석)</option>
+                            <option value="diamond">🔹 다이아몬드 (삼각 보석)</option>
+                            <option value="emerald">🟩 에메랄드 (네모 보석)</option>
+                            <option value="sapphire">🔷 사파이어 (쿠션 보석)</option>
+                            <option value="topaz">🔸 황금 토파즈 (물방울 보석)</option>
+                            <option value="amethyst">🟣 보라 자수정 (타원 보석)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Student Info (Grade, Class, Number, Name) -->
+                <div>
+                    <label class="block text-xs font-jua text-[#785942] mb-1">학년 반 번호 이름 <span class="text-red-400">*</span></label>
+                    <input type="text" id="inputUser" required placeholder="예: 2학년 1반 5번 홍길동" class="w-full bg-white border-2 border-[#ffe0b2] rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-[#ff6b8b]">
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex justify-end space-x-2 pt-2 border-t-2 border-[#ffe0b2]">
+                    <button type="button" id="cancelFormBtn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-xl text-xs font-jua hover:bg-gray-300">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-[#ff5a79] hover:bg-[#e04361] text-white rounded-xl text-xs font-jua shadow-sm flex items-center space-x-1">
+                        <span>보석상자에 저장 💎</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Friendly Delete Confirm Custom Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-5 text-center border-4 border-pink-200 shadow-xl">
+            <div class="text-4xl mb-2">🗑️</div>
+            <h3 class="text-lg font-jua text-[#594235] mb-1">보석을 지울까요?</h3>
+            <p class="text-xs text-gray-500 font-bold mb-4">내 보석상자에서 이 문장을 지우시겠어요?</p>
+            <div class="flex justify-center space-x-2">
+                <button id="cancelDeleteBtn" class="px-4 py-1.5 bg-gray-200 text-gray-700 rounded-xl text-xs font-jua">아니오</button>
+                <button id="confirmDeleteBtn" class="px-4 py-1.5 bg-rose-500 text-white rounded-xl text-xs font-jua">삭제해요</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-[#ff6b8b] text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-jua flex items-center space-x-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 border-2 border-white">
+        <span class="text-lg">💎</span>
+        <span id="toastMessage">보석 상자에 담겼어요!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-[#fceecb] border-t-4 border-[#f7d68a] py-5 text-center text-xs text-[#8c6958] font-bold mt-auto">
+        <div class="max-w-5xl mx-auto px-4">
+            <p class="font-jua text-sm text-[#735243]">💎 내 마음의 보석상자 - 2학년 어린이들의 생각이 반짝반짝 빛나요</p>
+            <p class="text-[11px] text-[#a18170] mt-0.5">매일 한 줄씩 소중한 독서 보석을 모아보세요!</p>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // Initial Mock Data mapped to Category Colors & Unique Custom Gem SVGs
+        const initialQuotes = [
+            {
+                id: '1',
+                book: '알사탕',
+                quote: '나랑 같이 놀래?',
+                category: '그림책',
+                gem: 'ruby',
+                user: '2학년 1반 3번 김다람',
+                likes: 18,
+                liked: false,
+                date: '2026-07-25',
+                isMy: false
+            },
+            {
+                id: '2',
+                book: '흥부와 놀부',
+                quote: '제비 다리를 정성껏 고쳐 주었더니 반짝반짝 보박이 넝쿨째 굴러왔어요.',
+                category: '전래동화',
+                gem: 'topaz',
+                user: '2학년 2반 12번 이슬기',
+                likes: 14,
+                liked: false,
+                date: '2026-07-25',
+                isMy: false
+            },
+            {
+                id: '3',
+                book: '바다 동물의 세계',
+                quote: '고래는 물고기가 아니라 우리처럼 허파로 숨을 쉬어요.',
+                category: '지식책',
+                gem: 'emerald',
+                user: '2학년 1반 7번 박하늘',
+                likes: 21,
+                liked: false,
+                date: '2026-07-24',
+                isMy: false
+            },
+            {
+                id: '4',
+                book: '세종대왕',
+                quote: '모든 백성이 쉽게 읽고 쓸 수 있는 우리 글자를 만들겠다.',
+                category: '인물책',
+                gem: 'amethyst',
+                user: '2학년 3반 15번 최지우',
+                likes: 11,
+                liked: false,
+                date: '2026-07-23',
+                isMy: false
+            }
+        ];
+
+        // State variables
+        let quotes = [];
+        let currentFilter = 'all';
+        let deleteTargetId = null;
+
+        // Card Styles mapped specifically by Book Category
+        const categoryStyles = {
+            '전래동화': {
+                cardBg: 'bg-[#fff9e6]',
+                border: 'border-[#ffdf9e]',
+                textQuote: 'text-[#5e4314]',
+                textAuthor: 'text-[#8c6b28]',
+                badge: 'bg-[#ffe8b3] text-[#6e4e0c]',
+                label: '📜 전래동화'
+            },
+            '그림책': {
+                cardBg: 'bg-[#fff0f4]',
+                border: 'border-[#ffc2d1]',
+                textQuote: 'text-[#6e2c3e]',
+                textAuthor: 'text-[#9c596a]',
+                badge: 'bg-[#ffb3c1] text-[#731d32]',
+                label: '🎨 그림책'
+            },
+            '지식책': {
+                cardBg: 'bg-[#eefbf4]',
+                border: 'border-[#b7efcd]',
+                textQuote: 'text-[#1e5235]',
+                textAuthor: 'text-[#3d8058]',
+                badge: 'bg-[#b7efcd] text-[#0f4d27]',
+                label: '🔍 지식책'
+            },
+            '동시만화': {
+                cardBg: 'bg-[#f0f7ff]',
+                border: 'border-[#bae0ff]',
+                textQuote: 'text-[#1d395e]',
+                textAuthor: 'text-[#486b99]',
+                badge: 'bg-[#bae0ff] text-[#0f2b52]',
+                label: '🎈 동시·만화'
+            },
+            '인물책': {
+                cardBg: 'bg-[#f8f0fc]',
+                border: 'border-[#e1c4f0]',
+                textQuote: 'text-[#48285e]',
+                textAuthor: 'text-[#724a8c]',
+                badge: 'bg-[#e1c4f0] text-[#3c1752]',
+                label: '🌟 인물책'
+            }
+        };
+
+        // Large Gem Visual Details & Distinct Faceted SVG Shapes
+        const gemDetails = {
+            ruby: {
+                name: '핑크 루비',
+                bgStyle: 'bg-gradient-to-br from-rose-100 to-pink-200 border-rose-300',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <defs>
+                          <linearGradient id="rubyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FF537C"/>
+                            <stop offset="50%" stop-color="#E60039"/>
+                            <stop offset="100%" stop-color="#990026"/>
+                          </linearGradient>
+                        </defs>
+                        <polygon points="30,10 70,10 90,30 90,70 70,90 30,90 10,70 10,30" fill="url(#rubyGrad)" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="30,10 70,10 80,35 20,35" fill="#FF8EA7" opacity="0.6"/>
+                        <polygon points="20,35 80,35 50,65" fill="#FF2A55" opacity="0.8"/>
+                        <polygon points="10,30 20,35 50,65 10,70" fill="#B3002D" opacity="0.7"/>
+                        <polygon points="90,30 80,35 50,65 90,70" fill="#E60039" opacity="0.9"/>
+                        <polygon points="20,35 50,65 30,90 10,70" fill="#800020" opacity="0.8"/>
+                        <polygon points="80,35 50,65 70,90 90,70" fill="#CC0033" opacity="0.8"/>
+                        <polygon points="30,90 50,65 70,90" fill="#FF335C" opacity="0.9"/>
+                        <polygon points="35,15 65,15 72,28 28,28" fill="#FFFFFF" opacity="0.4"/>
+                      </svg>`
+            },
+            diamond: {
+                name: '다이아몬드',
+                bgStyle: 'bg-gradient-to-br from-sky-100 to-cyan-200 border-sky-300',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <defs>
+                          <linearGradient id="diaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#E0F7FA"/>
+                            <stop offset="50%" stop-color="#80DEEA"/>
+                            <stop offset="100%" stop-color="#26C6DA"/>
+                          </linearGradient>
+                        </defs>
+                        <polygon points="20,35 80,35 50,92" fill="url(#diaGrad)" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="20,35 35,12 65,12 80,35" fill="#E0F7FA" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="35,12 50,35 20,35" fill="#FFFFFF" opacity="0.8"/>
+                        <polygon points="35,12 65,12 50,35" fill="#B2EBF2" opacity="0.9"/>
+                        <polygon points="65,12 80,35 50,35" fill="#E0F7FA" opacity="0.7"/>
+                        <polygon points="20,35 50,35 50,92" fill="#4DD0E1" opacity="0.8"/>
+                        <polygon points="80,35 50,35 50,92" fill="#00ACC1" opacity="0.9"/>
+                        <polygon points="35,12 65,12 50,24" fill="#FFFFFF" opacity="0.9"/>
+                      </svg>`
+            },
+            emerald: {
+                name: '에메랄드',
+                bgStyle: 'bg-gradient-to-br from-emerald-100 to-teal-200 border-emerald-300',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <defs>
+                          <linearGradient id="emGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#A7F3D0"/>
+                            <stop offset="50%" stop-color="#10B981"/>
+                            <stop offset="100%" stop-color="#047857"/>
+                          </linearGradient>
+                        </defs>
+                        <polygon points="25,12 75,12 88,25 88,75 75,88 25,88 12,75 12,25" fill="url(#emGrad)" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="32,25 68,25 68,75 32,75" fill="#34D399" stroke="#FFFFFF" stroke-width="1.5"/>
+                        <polygon points="12,25 32,25 32,75 12,75" fill="#059669" opacity="0.8"/>
+                        <polygon points="88,25 68,25 68,75 88,75" fill="#10B981" opacity="0.7"/>
+                        <polygon points="25,12 32,25 68,25 75,12" fill="#A7F3D0" opacity="0.7"/>
+                        <polygon points="25,88 32,75 68,75 75,88" fill="#047857" opacity="0.9"/>
+                        <polygon points="36,30 64,30 64,70 36,70" fill="#ECFDF5" opacity="0.5"/>
+                      </svg>`
+            },
+            sapphire: {
+                name: '사파이어',
+                bgStyle: 'bg-gradient-to-br from-blue-100 to-indigo-200 border-blue-300',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <defs>
+                          <linearGradient id="sapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#60A5FA"/>
+                            <stop offset="50%" stop-color="#2563EB"/>
+                            <stop offset="100%" stop-color="#1E3A8A"/>
+                          </linearGradient>
+                        </defs>
+                        <rect x="12" y="12" width="76" height="76" rx="22" fill="url(#sapGrad)" stroke="#FFFFFF" stroke-width="2.5"/>
+                        <polygon points="30,30 70,30 80,50 70,70 30,70 20,50" fill="#3B82F6" stroke="#FFFFFF" stroke-width="1.5"/>
+                        <polygon points="30,30 70,30 50,50" fill="#93C5FD" opacity="0.8"/>
+                        <polygon points="70,30 80,50 50,50" fill="#2563EB" opacity="0.9"/>
+                        <polygon points="80,50 70,70 50,50" fill="#1D4ED8" opacity="0.95"/>
+                        <polygon points="70,70 30,70 50,50" fill="#1E40AF" opacity="0.9"/>
+                        <polygon points="30,70 20,50 50,50" fill="#1E3A8A" opacity="0.95"/>
+                        <polygon points="20,50 30,30 50,50" fill="#60A5FA" opacity="0.8"/>
+                        <polygon points="38,36 62,36 50,48" fill="#FFFFFF" opacity="0.5"/>
+                      </svg>`
+            },
+            topaz: {
+                name: '황금 토파즈',
+                bgStyle: 'bg-gradient-to-br from-amber-100 to-yellow-200 border-amber-300',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <defs>
+                          <linearGradient id="topGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FDE047"/>
+                            <stop offset="50%" stop-color="#F59E0B"/>
+                            <stop offset="100%" stop-color="#B45309"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M50,8 Q88,52 70,82 Q50,98 30,82 Q12,52 50,8 Z" fill="url(#topGrad)" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="50,8 35,42 50,55" fill="#FEF08A" opacity="0.8"/>
+                        <polygon points="50,8 65,42 50,55" fill="#FBBF24" opacity="0.8"/>
+                        <polygon points="35,42 50,55 30,82" fill="#D97706" opacity="0.9"/>
+                        <polygon points="65,42 50,55 70,82" fill="#B45309" opacity="0.95"/>
+                        <polygon points="50,55 30,82 50,92 70,82" fill="#F59E0B" opacity="0.9"/>
+                        <polygon points="45,18 55,18 58,35 42,35" fill="#FFFFFF" opacity="0.6"/>
+                      </svg>`
+            },
+            amethyst: {
+                name: '보라 자수정',
+                bgStyle: 'bg-gradient-to-br from-purple-100 to-fuchsia-200 border-purple-300',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <defs>
+                          <linearGradient id="ameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#E9D5FF"/>
+                            <stop offset="50%" stop-color="#9333EA"/>
+                            <stop offset="100%" stop-color="#581C87"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M50,6 Q92,50 50,94 Q8,50 50,6 Z" fill="url(#ameGrad)" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="50,6 30,50 50,50" fill="#C084FC" opacity="0.8"/>
+                        <polygon points="50,6 70,50 50,50" fill="#A855F7" opacity="0.85"/>
+                        <polygon points="30,50 50,94 50,50" fill="#7E22CE" opacity="0.95"/>
+                        <polygon points="70,50 50,94 50,50" fill="#6B21A8" opacity="0.9"/>
+                        <polygon points="50,22 65,50 50,78 35,50" fill="#E9D5FF" opacity="0.5" stroke="#FFFFFF" stroke-width="1"/>
+                      </svg>`
+            }
+        };
+
+        // DOM elements
+        const quotesGrid = document.getElementById('quotesGrid');
+        const emptyState = document.getElementById('emptyState');
+        const quoteModal = document.getElementById('quoteModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelFormBtn = document.getElementById('cancelFormBtn');
+        const quoteForm = document.getElementById('quoteForm');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const totalQuotesCount = document.getElementById('totalQuotesCount');
+        const todayQuotesCount = document.getElementById('todayQuotesCount');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // Initialize App
+        function initApp() {
+            const saved = localStorage.getItem('my_jewelbox_quotes_v5');
+            if (saved) {
+                try {
+                    quotes = JSON.parse(saved);
+                } catch (e) {
+                    quotes = initialQuotes;
+                }
+            } else {
+                quotes = initialQuotes;
+                saveToLocalStorage();
+            }
+
+            renderQuotes();
+            updateStats();
+            setupEventListeners();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('my_jewelbox_quotes_v5', JSON.stringify(quotes));
+        }
+
+        function updateStats() {
+            totalQuotesCount.textContent = quotes.length;
+            const todayStr = new Date().toISOString().split('T')[0];
+            const todayCount = quotes.filter(q => q.date === todayStr).length;
+            todayQuotesCount.textContent = todayCount;
+        }
+
+        function renderQuotes() {
+            quotesGrid.innerHTML = '';
+
+            let filtered = quotes.filter(item => {
+                if (currentFilter === 'my') {
+                    return item.isMy;
+                } else if (currentFilter !== 'all') {
+                    return item.category === currentFilter;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(quote => {
+                    quotesGrid.appendChild(createQuoteCard(quote));
+                });
+            }
+        }
+
+        function createQuoteCard(item) {
+            // Card theme color is determined by Book Category
+            const catStyle = categoryStyles[item.category] || categoryStyles['전래동화'];
+            
+            // Large Gem image detail
+            const gem = gemDetails[item.gem] || gemDetails['diamond'];
+
+            const card = document.createElement('div');
+            card.className = `${catStyle.cardBg} ${catStyle.border} border-4 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between relative group`;
+
+            card.innerHTML = `
+                <div>
+                    <!-- Top Category Badge & Big Gem Graphic & Copy/Delete Buttons -->
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="${catStyle.badge} font-jua text-xs px-3 py-1 rounded-full shadow-2xs mt-1">
+                            ${catStyle.label}
+                        </span>
+
+                        <div class="flex items-center space-x-2">
+                            <!-- Prominent Big Gem Graphic (64px x 64px to 80px x 80px) -->
+                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl ${gem.bgStyle} border-2 flex items-center justify-center p-2 shadow-md transform rotate-6 border-white/90 shrink-0" title="${gem.name}">
+                                ${gem.svg}
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col space-y-1">
+                                <button onclick="copyQuote('${item.id}')" title="보석 문장 복사" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-500 hover:text-pink-500 shadow-2xs transition">
+                                    <i class="fa-regular fa-copy text-[10px]"></i>
+                                </button>
+                                ${item.isMy ? `
+                                    <button onclick="openDeleteModal('${item.id}')" title="삭제" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-500 hover:text-red-500 shadow-2xs transition">
+                                        <i class="fa-regular fa-trash-can text-[10px]"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Favorite Quote Line Only -->
+                    <blockquote class="font-jua text-lg md:text-xl leading-snug ${catStyle.textQuote} my-3 pr-2">
+                        "${escapeHtml(item.quote)}"
+                    </blockquote>
+
+                    <!-- Book Information (Title only) -->
+                    <div class="text-xs ${catStyle.textAuthor} font-bold flex items-center space-x-1.5 mt-2">
+                        <span class="text-sm">📖</span>
+                        <span class="font-jua text-sm text-[#4d3a2f]">${escapeHtml(item.book)}</span>
+                    </div>
+                </div>
+
+                <!-- Footer Student Info (Grade Class Number Name) & Likes -->
+                <div class="mt-4 pt-3 border-t border-black/5 flex justify-between items-center text-xs ${catStyle.textAuthor}">
+                    <span class="font-bold flex items-center gap-1.5 text-[11px] md:text-xs">
+                        <span>👧</span> ${escapeHtml(item.user || '2학년 친구')}
+                    </span>
+                    <button onclick="toggleLike('${item.id}')" class="btn-bounce bg-white/90 px-3 py-1 rounded-full shadow-2xs flex items-center space-x-1.5 border border-pink-100">
+                        <span class="${item.liked ? 'text-red-500' : 'text-gray-300'}">❤️</span>
+                        <span class="font-jua text-xs text-pink-600">${item.likes}</span>
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Like Toggle
+        window.toggleLike = function(id) {
+            const target = quotes.find(q => q.id === id);
+            if (target) {
+                target.liked = !target.liked;
+                target.likes += target.liked ? 1 : -1;
+                saveToLocalStorage();
+                renderQuotes();
+                if(target.liked) showToast("칭찬 하트를 선물했어요! ❤️");
+            }
+        };
+
+        // Copy Text
+        window.copyQuote = function(id) {
+            const target = quotes.find(q => q.id === id);
+            if (target) {
+                const textToCopy = `"${target.quote}" - <${target.book}> 중에서 (${target.user})`;
+                
+                const dummy = document.createElement("textarea");
+                document.body.appendChild(dummy);
+                dummy.value = textToCopy;
+                dummy.select();
+                document.execCommand("copy");
+                document.body.removeChild(dummy);
+
+                showToast("예쁜 보석 문장이 복사되었어요! 📋");
+            }
+        };
+
+        // Delete Handlers
+        window.openDeleteModal = function(id) {
+            deleteTargetId = id;
+            deleteModal.classList.remove('hidden');
+        };
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            deleteModal.classList.add('hidden');
+        }
+
+        document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (deleteTargetId) {
+                quotes = quotes.filter(q => q.id !== deleteTargetId);
+                saveToLocalStorage();
+                updateStats();
+                renderQuotes();
+                closeDeleteModal();
+                showToast("보석 상자에서 문장을 비웠어요. 🧹");
+            }
+        });
+
+        // Toast Helper
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Event Listener Setup
+        function setupEventListeners() {
+            openModalBtn.addEventListener('click', () => quoteModal.classList.remove('hidden'));
+            document.getElementById('emptyStateAddBtn').addEventListener('click', () => quoteModal.classList.remove('hidden'));
+            
+            const closeModal = () => quoteModal.classList.add('hidden');
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelFormBtn.addEventListener('click', closeModal);
+
+            // Submit Form
+            quoteForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const todayStr = new Date().toISOString().split('T')[0];
+                const newQuote = {
+                    id: Date.now().toString(),
+                    book: document.getElementById('inputBook').value.trim(),
+                    quote: document.getElementById('inputQuote').value.trim(),
+                    category: document.getElementById('inputCategory').value,
+                    gem: document.getElementById('inputGem').value,
+                    user: document.getElementById('inputUser').value.trim() || '2학년 보석탐험가',
+                    likes: 0,
+                    liked: false,
+                    date: todayStr,
+                    isMy: true
+                };
+
+                quotes.unshift(newQuote);
+                saveToLocalStorage();
+                updateStats();
+                renderQuotes();
+
+                quoteForm.reset();
+                closeModal();
+                showToast("우와! 보석 상자에 새 문장이 담겼어요! 💎✨");
+            });
+
+            // Category Filter Buttons
+            categoryFilter.addEventListener('click', (e) => {
+                const btn = e.target.closest('.filter-btn');
+                if (!btn) return;
+
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-[#ff7b96]', 'text-white');
+                    b.classList.add('bg-white', 'text-[#735848]');
+                });
+
+                btn.classList.add('active', 'bg-[#ff7b96]', 'text-white');
+                btn.classList.remove('bg-white', 'text-[#735848]');
+
+                currentFilter = btn.dataset.category;
+                renderQuotes();
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
